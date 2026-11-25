@@ -4,7 +4,7 @@
 
 [SharePoint接続設定](sharepoint-setup.md)と同じアプリ・GitHub Secrets / Variablesを使用します。メール・Teamsの認証情報は不要です。
 
-`SHAREPOINT_FOLDER_ID` のフォルダ直下に `対象者スキルシート/` を作り、一人につき一つのPDFを配置します。サブフォルダは探索しません。出力先は同じ親フォルダの `engineers.md` です。PDFは1件50MB以下とし、モデルの入力上限内に収めてください。
+`SHAREPOINT_FOLDER_ID` のフォルダ内の `sales-analyze/対象者スキルシート/` に、一人につき一つのPDFを配置します。サブフォルダは探索しません。出力先は `sales-analyze/engineers.md` です。PDFは1件50MB以下とし、モデルの入力上限内に収めてください。
 
 GitHub Actionsの **スキルシート解析・エンジニア一覧更新 → Run workflow** で更新方式を選択します。
 

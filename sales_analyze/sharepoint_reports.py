@@ -31,25 +31,33 @@ def graph(method, url, body=None):
     return json.loads(result.stdout)
 
 
-def ensure_reports_folder(drive_id, parent_id):
+def ensure_folder(drive_id, parent_id, name):
     if not drive_id.strip() or not parent_id.strip():
         raise ValueError('SharePointのドライブID・対象フォルダIDを設定してください。')
     parent = ('https://graph.microsoft.com/v1.0/drives/' + quote(drive_id, safe='')
               + '/items/' + quote(parent_id, safe=''))
     try:
-        item = graph('GET', parent + ':/reports')
+        item = graph('GET', parent + ':/' + quote(name, safe=''))
     except subprocess.CalledProcessError:
         try:
             item = graph('POST', parent + '/children', {
-                'name': 'reports', 'folder': {}, '@microsoft.graph.conflictBehavior': 'fail'})
+                'name': name, 'folder': {}, '@microsoft.graph.conflictBehavior': 'fail'})
         except subprocess.CalledProcessError:
             # A concurrent workflow may have created the same folder.
-            item = graph('GET', parent + ':/reports')
-    if (not isinstance(item, dict) or item.get('name') != 'reports'
+            item = graph('GET', parent + ':/' + quote(name, safe=''))
+    if (not isinstance(item, dict) or item.get('name') != name
             or not isinstance(item.get('folder'), dict)
             or not isinstance(item.get('id'), str) or not item['id'].strip()):
-        raise ValueError('対象フォルダ内のreportsが有効なフォルダではありません。')
+        raise ValueError(f'対象フォルダ内の{name}が有効なフォルダではありません。')
     return item['id']
+
+
+def ensure_app_folder(drive_id, parent_id):
+    return ensure_folder(drive_id, parent_id, 'sales-analyze')
+
+
+def ensure_reports_folder(drive_id, parent_id):
+    return ensure_folder(drive_id, ensure_app_folder(drive_id, parent_id), 'reports')
 
 
 if __name__ == '__main__':

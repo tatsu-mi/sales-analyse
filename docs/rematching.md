@@ -27,7 +27,7 @@ python -m sales_analyze.rematch --source-dir output/前回の実行/result --sta
 
 `matching`・`scoring` は入力フォルダの親にある `.analysis_cache/token-files-v1/` から前段階のレコードを新しい実行先へコピーし、入力・モデル・プロンプト・形式の一致と内容を検証する。ローカルへ移す際は親フォルダのキャッシュも保持する。スナップショットにも同じ配置のキャッシュが必要。結果が不足・破損している場合や現在の設定と一致しない場合は停止し、やり直すべき `--start-from` を案内する。プロフィール変更時は `profiles`、照合のやり直しは `matching`、採点の重みや表示件数だけの変更は `scoring` を選ぶ。`scoring` もAPIキーとモデル上限の照会は必要だが、生成APIは呼ばない。
 
-`--run-id` 指定時は、SharePoint対象フォルダ直下の最新 `engineers.md`・`priority_rules.md` を毎回取得して使う。取得に失敗した場合は停止する。ローカルの設定先ファイルは取得した内容で上書きする。`--source-dir` 指定時はローカルの設定を使い、`--sharepoint-settings` を併用した場合はSharePointから取得する。
+SharePointのパスは、指定フォルダ内の `sales-analyze/` を基準とする。`--run-id` 指定時は、その直下の最新 `engineers.md`・`priority_rules.md` を毎回取得して使う。取得に失敗した場合は停止する。ローカルの設定先ファイルは取得した内容で上書きする。`--source-dir` 指定時はローカルの設定を使い、`--sharepoint-settings` を併用した場合はSharePointから取得する。
 
 モデルとマッチング得点の重みは現在の設定ファイル、表示件数は現在の判定ルールを使う。実行ごとに独立したキャッシュを作り、選んだ段階より前の結果だけを再利用する。対象期間と基準日は元の分析期間のままとし、実行日へ変更しない。
 

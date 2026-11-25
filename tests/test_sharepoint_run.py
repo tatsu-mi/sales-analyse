@@ -361,6 +361,11 @@ class MatchingCacheTests(unittest.TestCase):
 
 
 class StoreAzureCliTests(unittest.TestCase):
+    def setUp(self):
+        setting = patch.object(runner.sharepoint_reports, 'ensure_app_folder', return_value='app-folder')
+        self.resolve_folder = setting.start()
+        self.addCleanup(setting.stop)
+
     @patch.dict(runner.os.environ, {'DRIVE_ID': 'drive', 'FOLDER_ID': 'folder'})
     @patch.object(runner, 'urlopen')
     @patch.object(runner.sharepoint_reports, 'run_az')
@@ -372,9 +377,10 @@ class StoreAzureCliTests(unittest.TestCase):
         urlopen.side_effect = [HTTPError('https://example.sharepoint.com/download',
                                         401, 'Unauthorized', {}, None), metadata, content]
         self.assertEqual(runner.Store().request('GET', 'nested/file.zip'), b'downloaded')
+        self.resolve_folder.assert_called_once_with('drive', 'folder')
         requests = [entry.args[0] for entry in urlopen.call_args_list]
         self.assertEqual(requests[1].full_url,
-                         'https://graph.microsoft.com/v1.0/drives/drive/items/folder:/nested/file.zip?$select=id')
+                         'https://graph.microsoft.com/v1.0/drives/drive/items/app-folder:/nested/file.zip?$select=id')
         self.assertEqual(requests[2].full_url,
                          'https://graph.microsoft.com/beta/drives/drive/items/item-id/contentStream')
         for request in requests:

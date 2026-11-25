@@ -19,7 +19,7 @@ Copy-Item .env.example .env
 | `GEMINI_API_KEY` | Gemini APIキー |
 | `TEAMS_WEBHOOK_URL` | Teams通知時のみ必要 |
 | `DRIVE_ID` | GHAの `SHAREPOINT_DRIVE_ID` と同じ値 |
-| `FOLDER_ID` | GHAの `SHAREPOINT_FOLDER_ID` と同じ値 |
+| `FOLDER_ID` | `sales-analyze/` の親フォルダID（GHAの `SHAREPOINT_FOLDER_ID` と同じ値） |
 
 SharePointから `engineers.md`・`priority_rules.md` をダウンロードし、`config.toml` の `analysis.engineers_file`・`analysis.priority_rules_file` の場所へ配置します。
 

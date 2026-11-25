@@ -190,7 +190,7 @@ class RematchTests(unittest.TestCase):
 
         def restore(store, run_id, work):
             self.assertEqual(run_id, '123-1')
-            self.assertEqual(store.base, 'https://graph.microsoft.com/v1.0/drives/dotenv-drive/items/env-folder')
+            self.assertEqual(store.base, 'https://graph.microsoft.com/v1.0/drives/dotenv-drive/items/app-folder')
             return source
 
         latest = {'engineers.md': '## SharePoint engineer\n\nPython'.encode('utf-8'),
@@ -204,10 +204,12 @@ class RematchTests(unittest.TestCase):
                 patch.object(app.environment, 'load_env', side_effect=load_dotenv), \
                 patch.object(rematch.sys, 'argv', ['rematch.py', '--config', str(self.config_path),
                                               '--run-id', '123-1']), \
+                patch.object(rematch.sharepoint_run.sharepoint_reports, 'ensure_app_folder', return_value='app-folder') as folder, \
                 patch.object(rematch, 'restore_run', side_effect=restore) as restored, \
                 patch.object(rematch.sharepoint_run.Store, 'request', side_effect=request) as downloaded, \
                 patch.object(rematch.sharepoint_run, 'save_failure'):
             self.assertEqual(rematch.main(), 0)
+        folder.assert_called_once_with('dotenv-drive', 'env-folder')
         restored.assert_called_once()
         self.assertEqual([call.args for call in downloaded.call_args_list],
                          [('GET', 'engineers.md'), ('GET', 'priority_rules.md')])

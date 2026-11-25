@@ -26,6 +26,7 @@ class Store:
         drive, folder = os.environ['DRIVE_ID'], os.environ['FOLDER_ID']
         if not drive.strip() or not folder.strip():
             raise ValueError('Missing SharePoint settings')
+        folder = sharepoint_reports.ensure_app_folder(drive, folder)
         self.base = ('https://graph.microsoft.com/v1.0/drives/' + quote(drive, safe='')
                      + '/items/' + quote(folder, safe=''))
 

@@ -86,10 +86,11 @@ jobs:
         run: |
           set -euo pipefail
           # Download both files on every run; never print content or Graph errors.
+          app_folder_id=$(python -c 'import os; from sales_analyze.sharepoint_reports import ensure_app_folder; print(ensure_app_folder(os.environ["DRIVE_ID"], os.environ["FOLDER_ID"]))')
           for filename in engineers.md priority_rules.md; do
             rm -f "$RUNNER_TEMP/$filename"
             if ! az rest --method GET \
-              --url "https://graph.microsoft.com/v1.0/drives/${DRIVE_ID}/items/${FOLDER_ID}:/${filename}:/content" \
+              --url "https://graph.microsoft.com/v1.0/drives/${DRIVE_ID}/items/${app_folder_id}:/${filename}:/content" \
               --resource "https://graph.microsoft.com/" \
               --output-file "$RUNNER_TEMP/$filename" \
               --output none > "$RUNNER_TEMP/${filename}-download.log" 2>&1; then

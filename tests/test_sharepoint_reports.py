@@ -12,13 +12,13 @@ class ReportsFolderTests(unittest.TestCase):
     @patch.object(reports, 'graph')
     def test_existing_folder_is_reused(self, graph):
         graph.return_value = self.folder
-        self.assertEqual(reports.ensure_reports_folder('drive', 'parent'), 'reports-id')
+        self.assertEqual(reports.ensure_folder('drive', 'parent', 'reports'), 'reports-id')
         graph.assert_called_once_with('GET', self.parent + ':/reports')
 
     @patch.object(reports, 'graph')
     def test_missing_folder_is_created_without_renaming(self, graph):
         graph.side_effect = [subprocess.CalledProcessError(1, 'az'), self.folder]
-        self.assertEqual(reports.ensure_reports_folder('drive', 'parent'), 'reports-id')
+        self.assertEqual(reports.ensure_folder('drive', 'parent', 'reports'), 'reports-id')
         self.assertEqual(graph.call_args, call('POST', self.parent + '/children', {
             'name': 'reports', 'folder': {}, '@microsoft.graph.conflictBehavior': 'fail'}))
 
@@ -26,7 +26,7 @@ class ReportsFolderTests(unittest.TestCase):
     def test_concurrent_creation_is_resolved(self, graph):
         graph.side_effect = [subprocess.CalledProcessError(1, 'az'),
                              subprocess.CalledProcessError(1, 'az'), self.folder]
-        self.assertEqual(reports.ensure_reports_folder('drive', 'parent'), 'reports-id')
+        self.assertEqual(reports.ensure_folder('drive', 'parent', 'reports'), 'reports-id')
         self.assertEqual(graph.call_args, call('GET', self.parent + ':/reports'))
 
     @patch.object(reports, 'graph')
@@ -35,19 +35,44 @@ class ReportsFolderTests(unittest.TestCase):
                      dict(self.folder, name='reports 1'), dict(self.folder, id=''), None):
             graph.return_value = item
             with self.subTest(item=item), self.assertRaises(ValueError):
-                reports.ensure_reports_folder('drive', 'parent')
+                reports.ensure_folder('drive', 'parent', 'reports')
 
     @patch.object(reports, 'graph')
     def test_permission_failure_does_not_fall_back_to_parent(self, graph):
         graph.side_effect = subprocess.CalledProcessError(1, 'az')
         with self.assertRaises(subprocess.CalledProcessError):
-            reports.ensure_reports_folder('drive', 'parent')
+            reports.ensure_folder('drive', 'parent', 'reports')
 
     @patch.object(reports, 'graph')
     def test_missing_configuration_fails_before_network(self, graph):
         with self.assertRaises(ValueError):
             reports.ensure_reports_folder('drive', ' ')
         graph.assert_not_called()
+
+
+class AppFolderTests(unittest.TestCase):
+    @patch.object(reports, 'graph')
+    def test_reports_are_created_under_sales_analyze(self, graph):
+        graph.side_effect = [
+            {'name': 'sales-analyze', 'id': 'app-id', 'folder': {}},
+            subprocess.CalledProcessError(1, 'az'),
+            {'name': 'reports', 'id': 'reports-id', 'folder': {}},
+        ]
+        self.assertEqual(reports.ensure_reports_folder('drive', 'parent'), 'reports-id')
+        graph.assert_has_calls([
+            call('GET', ReportsFolderTests.parent + ':/sales-analyze'),
+            call('GET', 'https://graph.microsoft.com/v1.0/drives/drive/items/app-id:/reports'),
+            call('POST', 'https://graph.microsoft.com/v1.0/drives/drive/items/app-id/children', {
+                'name': 'reports', 'folder': {}, '@microsoft.graph.conflictBehavior': 'fail'}),
+        ])
+
+    @patch.object(reports, 'graph')
+    def test_missing_app_folder_is_created(self, graph):
+        graph.side_effect = [subprocess.CalledProcessError(1, 'az'),
+                             {'name': 'sales-analyze', 'id': 'app-id', 'folder': {}}]
+        self.assertEqual(reports.ensure_app_folder('drive', 'parent'), 'app-id')
+        self.assertEqual(graph.call_args, call('POST', ReportsFolderTests.parent + '/children', {
+            'name': 'sales-analyze', 'folder': {}, '@microsoft.graph.conflictBehavior': 'fail'}))
 
 
 class AzureCliTests(unittest.TestCase):
