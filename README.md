@@ -2,7 +2,22 @@
 
 ## セットアップ
 
-Python 3.11以上。プロジェクトのルートでPowerShellから実行します。
+Python 3.11以上。プロジェクトのルートで実行します。
+
+WSL / Ubuntu（`python3` が3.11未満の場合は、3.11以上のPythonのパスに置き換えてください）：
+
+```bash
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+# .env が未配置の場合のみ
+cp -n .env.example .env
+```
+
+以降の `python` コマンドは仮想環境を有効にして実行します。
+
+PowerShell：
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -30,7 +45,7 @@ SharePointから `engineers.md`・`priority_rules.md` をダウンロードし�
 
 ## ローカル実行
 
-```powershell
+```sh
 python -m sales_analyze.validate_config
 python -m sales_analyze.mail_analyzer
 
@@ -45,6 +60,13 @@ python -m sales_analyze.scheduled_run --test-notification
 ```
 
 結果：`output/report.html` をブラウザーで開きます。別設定は `--config`、ログ保存は `--log-file` で指定します。
+
+認証情報・外部接続なしの動作確認：
+
+```sh
+python -m sales_analyze.validate_config --structure-only
+python -m unittest discover -s tests -q
+```
 
 ## 再マッチング
 
